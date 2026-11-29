@@ -1,0 +1,787 @@
+/* ==========================================================================
+   FixLang: tree.css
+   3D Cyber CSS Parse Tree with Glowing Peach-Pink Connectors & Depth Cards
+   ========================================================================== */
+
+/* Main 3D Tree Viewport */
+.tree-viewport {
+  width: 100%;
+  overflow: auto;
+  padding: 30px;
+  background: #110714;
+  border-radius: 14px;
+  border: 1px solid rgba(251, 113, 133, 0.25);
+  min-height: 440px;
+  perspective: 1200px;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6);
+  cursor: grab;
+  position: relative;
+}
+
+.tree-viewport.is-dragging {
+  cursor: grabbing !important;
+  user-select: none;
+}
+
+.tree-canvas-inner {
+  transform-origin: 0 0;
+  display: inline-block;
+  min-width: 100%;
+  transition: transform 0.05s ease-out;
+}
+
+/* Base CSS Tree Hierarchy */
+.css-tree ul {
+  padding-top: 24px;
+  position: relative;
+  display: flex;
+  justify-content: center;
+  list-style-type: none;
+  margin: 0;
+  padding-left: 0;
+}
+
+.css-tree li {
+  float: left;
+  text-align: center;
+  list-style-type: none;
+  position: relative;
+  padding: 24px 8px 0 8px;
+}
+
+/* Connecting neon lines above child nodes */
+.css-tree li::before,
+.css-tree li::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 50%;
+  border-top: 2px solid rgba(251, 113, 133, 0.45);
+  width: 50%;
+  height: 24px;
+}
+
+.css-tree li::after {
+  right: auto;
+  left: 50%;
+  border-left: 2px solid rgba(251, 113, 133, 0.45);
+}
+
+.css-tree li:only-child::after,
+.css-tree li:only-child::before {
+  display: none;
+}
+
+.css-tree li:only-child {
+  padding-top: 0;
+}
+
+.css-tree li:first-child::before,
+.css-tree li:last-child::after {
+  border: none;
+}
+
+.css-tree li:last-child::before {
+  border-right: 2px solid rgba(251, 113, 133, 0.45);
+  border-radius: 0 8px 0 0;
+}
+
+.css-tree li:first-child::after {
+  border-radius: 8px 0 0 0;
+}
+
+/* Vertical connector line coming down from parent node */
+.css-tree ul ul::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  border-left: 2px solid rgba(251, 113, 133, 0.45);
+  width: 0;
+  height: 24px;
+  transform: translateX(-50%);
+}
+
+/* Individual 3D Tree Node Card */
+.tree-node {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 8px 14px;
+  min-width: 72px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 170, 144, 0.35);
+  background: rgba(38, 22, 44, 0.85);
+  color: var(--text-main);
+  text-decoration: none;
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 700;
+  position: relative;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s, border-color 0.2s;
+  user-select: none;
+}
+
+.tree-node:hover {
+  transform: translateY(-4px) scale(1.05);
+  border-color: var(--peach-primary);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 170, 144, 0.3);
+}
+
+.tree-node-title {
+  font-weight: 800;
+  font-size: 12.5px;
+  letter-spacing: -0.2px;
+}
+
+.tree-node-value {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: #ffaa90;
+  margin-top: 3px;
+  background: rgba(0, 0, 0, 0.3);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.tree-node-badge {
+  font-size: 9px;
+  text-transform: uppercase;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 2px 6px;
+  border-radius: 10px;
+  margin-top: 4px;
+  font-weight: 800;
+}
+
+/* Status 1: OK / Valid Node (Neon Green) */
+.tree-node.status-ok {
+  border-color: rgba(52, 211, 153, 0.6);
+  background: rgba(10, 46, 26, 0.85);
+  color: #86efac;
+}
+
+.tree-node.status-ok:hover {
+  border-color: #34d399;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.6), 0 0 24px rgba(52, 211, 153, 0.4);
+}
+
+/* Status 2: Error Node (Neon Pink/Red with Pulse) */
+.tree-node.status-error {
+  border-color: #f43f5e;
+  background: rgba(70, 14, 26, 0.9);
+  color: #fecdd3;
+  animation: errorPulse 1.8s infinite ease-in-out;
+}
+
+.tree-node.status-error .tree-node-badge {
+  background: #f43f5e;
+  color: #ffffff;
+}
+
+/* Active Step Highlighting (During Step-Through Parser Simulation) */
+.tree-node.active-step-node {
+  border-color: #38bdf8 !important;
+  background: rgba(14, 165, 233, 0.4) !important;
+  color: #f0f9ff !important;
+  box-shadow: 0 0 25px rgba(56, 189, 248, 0.8), 0 0 10px #38bdf8 !important;
+  transform: scale(1.1) !important;
+  z-index: 50 !important;
+}
+
+/* Status 3: Skipped Tokens (Grey with Strikethrough) */
+.tree-node.status-skipped {
+  border-color: #475569;
+  background: rgba(26, 14, 30, 0.6);
+  color: #94a3b8;
+  text-decoration: line-through;
+  opacity: 0.6;
+}
+
+/* Highlighted Changed Part (For Side-by-Side Comparison) */
+.tree-node.highlight-fixed {
+  border-color: var(--peach-primary) !important;
+  background: rgba(251, 113, 133, 0.5) !important;
+  color: #ffffff !important;
+  box-shadow: 0 0 24px rgba(255, 170, 144, 0.6) !important;
+}
+
+/* Speech Bubble Tooltip */
+.node-tooltip {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: #1c0e20;
+  border: 1px solid var(--peach-primary);
+  color: #fff1f2;
+  padding: 10px 14px;
+  border-radius: 8px;
+  font-size: 11.5px;
+  white-space: normal;
+  width: 240px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 20px rgba(255, 170, 144, 0.25);
+  z-index: 50;
+  pointer-events: none;
+}
+
+.node-tooltip::after {
+  content: '';
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-left: -6px;
+  border-width: 6px;
+  border-style: solid;
+  border-color: var(--peach-primary) transparent transparent transparent;
+}
+
+/* Node Blooming Animation & Growth Effects */
+@keyframes nodeBloomIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-26px) scale(0.25) rotateX(40deg);
+    filter: blur(8px);
+  }
+  65% {
+    transform: translateY(4px) scale(1.08) rotateX(-6deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg);
+    filter: blur(0);
+  }
+}
+
+@keyframes lineGrowDown {
+  0% {
+    opacity: 0;
+    transform: scaleY(0);
+    transform-origin: top center;
+  }
+  100% {
+    opacity: 1;
+    transform: scaleY(1);
+    transform-origin: top center;
+  }
+}
+
+.tree-node.bloom-anim {
+  animation: nodeBloomIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.tree-node:active {
+  transform: scale(0.94);
+}
+
+/* Full-Screen & Viewport Scaling Controls */
+.tree-screen-wrapper {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.tree-view-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: rgba(26, 14, 30, 0.7);
+  border: 1px solid var(--border-glass);
+  padding: 10px 18px;
+  border-radius: 12px;
+}
+
+.tree-toolbar-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tree-zoom-btn {
+  background: rgba(38, 22, 44, 0.85);
+  border: 1px solid var(--border-glass);
+  color: var(--text-main);
+  padding: 6px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tree-zoom-btn:hover {
+  border-color: var(--peach-primary);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.tree-viewport.full-viewport {
+  min-height: 580px;
+  max-height: 720px;
+  overflow: auto;
+  position: relative;
+  transition: transform 0.2s ease;
+}
+
+.tree-canvas-inner {
+  transform-origin: top center;
+  transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  display: inline-block;
+  min-width: 100%;
+  padding-bottom: 40px;
+}
+
+/* Side-by-Side Comparison */
+.side-by-side-trees {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin-top: 12px;
+}
+
+.tree-compare-pane {
+  background: #130816;
+  border: 1px solid var(--border-glass);
+  border-radius: 12px;
+  padding: 14px;
+  overflow: auto;
+  max-height: 580px;
+}
+
+.tree-compare-title {
+  font-size: 12px;
+  font-weight: 800;
+  padding-bottom: 8px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tree-compare-title.old { color: #f87171; }
+.tree-compare-title.new { color: #86efac; }
+
+/* ==========================================================================
+   VM EVALUATION STACK 3D TOWER & ANIMATIONS
+   ========================================================================== */
+@keyframes stackDropIn {
+  0% {
+    opacity: 0;
+    transform: translateY(-40px) scale(0.6) rotateX(25deg);
+  }
+  60% {
+    transform: translateY(4px) scale(1.05) rotateX(-5deg);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0deg);
+  }
+}
+
+@keyframes pcCursorPulse {
+  0% {
+    border-color: rgba(255, 170, 144, 0.4);
+    box-shadow: 0 0 4px rgba(255, 170, 144, 0.2);
+  }
+  50% {
+    border-color: #ffaa90;
+    box-shadow: 0 0 16px rgba(255, 170, 144, 0.6), inset 0 0 10px rgba(251, 113, 133, 0.2);
+  }
+  100% {
+    border-color: rgba(255, 170, 144, 0.4);
+    box-shadow: 0 0 4px rgba(255, 170, 144, 0.2);
+  }
+}
+
+.stack-block-3d {
+  background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+  color: #ffffff;
+  font-family: var(--font-mono);
+  font-weight: 800;
+  text-align: center;
+  padding: 12px 16px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  border: 1px solid #fda4af;
+  box-shadow: 0 8px 20px rgba(225, 29, 72, 0.35), inset 0 2px 0 rgba(255, 255, 255, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  animation: stackDropIn 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  position: relative;
+}
+
+.stack-block-3d.top-item {
+  background: linear-gradient(135deg, #ffaa90 0%, #f43f5e 100%);
+  border-color: #ffe4e6;
+  box-shadow: 0 0 22px rgba(255, 170, 144, 0.6), inset 0 2px 0 rgba(255, 255, 255, 0.45);
+}
+
+.stack-block-val {
+  font-size: 15px;
+  letter-spacing: 0.5px;
+}
+
+.stack-block-meta {
+  font-size: 10px;
+  text-transform: uppercase;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 2px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.5px;
+}
+
+.bytecode-inst-row {
+  padding: 7px 12px;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  border-radius: 6px;
+  margin-bottom: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+
+.bytecode-inst-row:hover {
+  background: rgba(255, 170, 144, 0.1);
+}
+
+.bytecode-inst-row.active {
+  background: rgba(251, 113, 133, 0.22);
+  border: 1px solid #fb7185;
+  animation: pcCursorPulse 1.8s infinite ease-in-out;
+}
+
+.bytecode-inst-row.past {
+  opacity: 0.65;
+  color: #94a3b8;
+}
+
+/* ==========================================================================
+   OPERATOR PRECEDENCE PARSER (OPP) & ORT MATRIX STYLING
+   ========================================================================== */
+@keyframes errorShake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-8px); }
+  40%, 80% { transform: translateX(8px); }
+}
+
+@keyframes ortCellPulse {
+  0% {
+    box-shadow: 0 0 6px rgba(255, 170, 144, 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 20px rgba(255, 170, 144, 0.9), inset 0 0 10px rgba(251, 113, 133, 0.4);
+    transform: scale(1.08);
+  }
+  100% {
+    box-shadow: 0 0 6px rgba(255, 170, 144, 0.4);
+    transform: scale(1);
+  }
+}
+
+@keyframes errorCellPulse {
+  0% {
+    background: rgba(244, 63, 94, 0.4);
+    box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+  }
+  50% {
+    background: #f43f5e;
+    box-shadow: 0 0 24px rgba(244, 63, 94, 1);
+  }
+  100% {
+    background: rgba(244, 63, 94, 0.4);
+    box-shadow: 0 0 8px rgba(244, 63, 94, 0.6);
+  }
+}
+
+.ort-matrix-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 4px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-align: center;
+}
+
+.ort-matrix-table th {
+  background: rgba(26, 14, 30, 0.9);
+  padding: 8px 10px;
+  color: #fff;
+  border-radius: 6px;
+  font-size: 12px;
+}
+
+.ort-matrix-table td {
+  background: rgba(20, 10, 24, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  padding: 8px 10px;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.ort-cell.active-cell {
+  background: rgba(251, 113, 133, 0.35) !important;
+  border: 2px solid var(--peach-primary) !important;
+  animation: ortCellPulse 1.4s infinite ease-in-out;
+  color: #ffffff !important;
+  font-weight: 800;
+  z-index: 10;
+  position: relative;
+}
+
+.ort-cell.error-cell {
+  background: rgba(244, 63, 94, 0.6) !important;
+  border: 2px solid #f43f5e !important;
+  animation: errorCellPulse 1.2s infinite ease-in-out;
+  color: #ffffff !important;
+  font-weight: 800;
+  z-index: 10;
+  position: relative;
+}
+
+/* OPP Shift-Reduce Stack */
+.opp-stack-block {
+  background: linear-gradient(135deg, #fb7185 0%, #e11d48 100%);
+  color: #ffffff;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #fda4af;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-shadow: 0 2px 8px rgba(225, 29, 72, 0.25);
+  transition: all 0.2s ease;
+}
+
+.opp-stack-block.opp-stack-top {
+  background: linear-gradient(135deg, #ffaa90 0%, #f43f5e 100%);
+  border-color: #fff1f2;
+  box-shadow: 0 0 16px rgba(255, 170, 144, 0.5);
+}
+
+.opp-stack-block.opp-stack-nonterminal {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  border-color: #c4b5fd;
+  box-shadow: 0 2px 8px rgba(139, 92, 246, 0.25);
+}
+
+.opp-stack-block.opp-stack-error {
+  background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%) !important;
+  border-color: #fca5a5 !important;
+  animation: errorShake 0.4s ease-in-out;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.7) !important;
+}
+
+/* ==========================================================================
+   UNIFIED OPP STAGE GRID & COMPACT VIEWPORT (Fits entirely on screen)
+   ========================================================================== */
+#screen-opp {
+  padding: 8px 16px !important;
+}
+
+.opp-stage-grid {
+  display: grid;
+  grid-template-columns: 210px 280px 1fr;
+  gap: 10px;
+  align-items: stretch;
+  height: calc(100vh - 215px);
+  min-height: 320px;
+  max-height: 440px;
+}
+
+@media (max-width: 1100px) {
+  .opp-stage-grid {
+    grid-template-columns: 1fr 1fr;
+    height: auto;
+    max-height: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .opp-stage-grid {
+    grid-template-columns: 1fr;
+    height: auto;
+    max-height: none;
+  }
+}
+
+.opp-centered-tree-viewport {
+  width: 100%;
+  flex: 1;
+  height: 100%;
+  min-height: 240px;
+  background: radial-gradient(circle at center, #18091d 0%, #08020a 100%);
+  border-radius: 8px;
+  border: 1px dashed rgba(251, 113, 133, 0.35);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: auto;
+  position: relative;
+}
+
+.opp-tree-canvas-inner {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  transform-origin: center center;
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  margin: auto;
+  max-width: 100%;
+}
+
+/* OPP Sticky Action Console docked at bottom so user never needs to scroll */
+.opp-sticky-action-console {
+  position: sticky;
+  bottom: 6px;
+  z-index: 95;
+  background: rgba(22, 10, 26, 0.95);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(251, 113, 133, 0.45);
+  border-radius: 10px;
+  padding: 8px 14px;
+  margin-top: 8px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.8), 0 0 18px rgba(251, 113, 133, 0.2);
+  transition: all 0.25s ease;
+}
+
+.opp-hotkey-badge {
+  display: inline-block;
+  font-size: 9.5px;
+  font-family: var(--font-mono);
+  background: rgba(0, 0, 0, 0.45);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  padding: 1px 5px;
+  border-radius: 4px;
+  margin-left: 5px;
+  color: #ffd1dc;
+  vertical-align: middle;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+}
+
+.opp-stack-quick-actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+
+/* ==========================================================================
+   QUIZ MCQ OPTION BUTTONS & INTERACTIVE GRID
+   ========================================================================== */
+.quiz-mcq-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+  margin: 16px 0;
+}
+
+@media (max-width: 680px) {
+  .quiz-mcq-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.quiz-option-button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: rgba(38, 22, 44, 0.65);
+  border: 1px solid rgba(251, 113, 133, 0.25);
+  border-radius: 10px;
+  padding: 14px 16px;
+  text-align: left;
+  color: #f8fafc;
+  cursor: pointer;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  position: relative;
+  overflow: hidden;
+}
+
+.quiz-option-button:hover {
+  background: rgba(251, 113, 133, 0.18);
+  border-color: #fb7185;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(251, 113, 133, 0.25);
+}
+
+.quiz-option-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  border-radius: 8px;
+  background: rgba(255, 170, 144, 0.15);
+  color: #ffaa90;
+  font-family: var(--font-mono, monospace);
+  font-weight: 800;
+  font-size: 14px;
+  border: 1px solid rgba(255, 170, 144, 0.35);
+  transition: all 0.2s ease;
+}
+
+.quiz-option-text {
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: #e2e8f0;
+  flex: 1;
+}
+
+.quiz-option-button.correct-choice {
+  background: rgba(16, 185, 129, 0.25) !important;
+  border-color: #10b981 !important;
+  box-shadow: 0 0 25px rgba(16, 185, 129, 0.5) !important;
+}
+
+.quiz-option-button.correct-choice .quiz-option-badge {
+  background: #10b981 !important;
+  color: #ffffff !important;
+  border-color: #34d399 !important;
+}
+
+.quiz-option-button.wrong-choice {
+  background: rgba(239, 68, 68, 0.25) !important;
+  border-color: #ef4444 !important;
+  animation: errorShake 0.4s ease-in-out;
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.4) !important;
+}
+
+.quiz-option-button.wrong-choice .quiz-option-badge {
+  background: #ef4444 !important;
+  color: #ffffff !important;
+  border-color: #f87171 !important;
+}
+
+.study-lounge-box {
+  background: rgba(20, 10, 24, 0.85);
+  border: 1px solid rgba(251, 113, 133, 0.3);
+  border-radius: 12px;
+  padding: 18px 20px;
+  margin-top: 16px;
+  text-align: left;
+}
+
+.study-card-item {
+  background: rgba(38, 22, 44, 0.7);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 8px;
+  padding: 12px 14px;
+}
+

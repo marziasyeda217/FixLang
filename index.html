@@ -1,0 +1,770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FixLang 3D — Intelligent Error-Correcting Compiler & 3D Lab</title>
+  
+  <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Three.js (Lightweight WebGL 3D Engine for Home Hero) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <!-- GSAP (Smooth Screen Transitions) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+  <!-- FixLang Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/animations.css">
+  <link rel="stylesheet" href="css/tree.css">
+</head>
+<body>
+
+  <!-- App Container: Sidebar + Main Content -->
+  <div class="app-container">
+    
+    <!-- Mobile Drawer Overlay Backdrop -->
+    <div class="mobile-drawer-backdrop" id="mobile-drawer-backdrop"></div>
+
+    <!-- =========================================================================
+         1. FIXED 3D GLASSMORPHIC SIDEBAR (One item per feature)
+         ========================================================================= -->
+    <aside class="app-sidebar" id="app-sidebar">
+      <div>
+        <!-- Sidebar Brand / Logo -->
+        <div class="sidebar-header">
+          <a href="#home" class="sidebar-brand" onclick="appRouter.navigateTo('home')">
+            <span class="sidebar-brand-icon">🤖</span>
+            <div>
+              <div class="sidebar-brand-title">FixLang 3D</div>
+              <span class="sidebar-brand-sub">Compiler Lab</span>
+            </div>
+          </a>
+        </div>
+
+        <!-- Navigation Menu (Strictly 1 screen per feature) -->
+        <nav class="sidebar-nav" aria-label="Main Navigation">
+          <a class="sidebar-nav-item active" data-route="home" onclick="appRouter.navigateTo('home')">
+            <span class="nav-icon">🏠</span>
+            <span>Home 3D</span>
+          </a>
+
+          <a class="sidebar-nav-item" data-route="editor" onclick="appRouter.navigateTo('editor')">
+            <span class="nav-icon">💻</span>
+            <span>Code & Auto-Fix</span>
+            <span class="nav-tag">Core</span>
+          </a>
+
+          <a class="sidebar-nav-item" data-route="parser" onclick="appRouter.navigateTo('parser')">
+            <span class="nav-icon">🌳</span>
+            <span>Syntax Analyzer (AST)</span>
+            <span class="nav-tag" style="background: rgba(34, 197, 94, 0.2); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.4);">Core Parser</span>
+          </a>
+
+          <a class="sidebar-nav-item" data-route="lexer" onclick="appRouter.navigateTo('lexer')">
+            <span class="nav-icon">✂️</span>
+            <span>Lexer & Tokens</span>
+          </a>
+
+          <a class="sidebar-nav-item" data-route="semantics" onclick="appRouter.navigateTo('semantics')">
+            <span class="nav-icon">📋</span>
+            <span>Semantics</span>
+          </a>
+
+          <a class="sidebar-nav-item" data-route="optimizer" onclick="appRouter.navigateTo('optimizer')">
+            <span class="nav-icon">⚙️</span>
+            <span>TAC & Optimizer</span>
+          </a>
+
+          <a class="sidebar-nav-item" data-route="vm" onclick="appRouter.navigateTo('vm')">
+            <span class="nav-icon">🏰</span>
+            <span>Stack VM</span>
+          </a>
+
+          <a class="sidebar-nav-item" data-route="opp" onclick="appRouter.navigateTo('opp')">
+            <span class="nav-icon">⚡</span>
+            <span>OPP Grammar Lab</span>
+            <span class="nav-tag" style="background: rgba(251, 113, 133, 0.25); color: #ffaa90; border: 1px solid rgba(251, 113, 133, 0.4);">Operator Grammars</span>
+          </a>
+
+          <a class="sidebar-nav-item" data-route="quiz" onclick="appRouter.navigateTo('quiz')">
+            <span class="nav-icon">🎮</span>
+            <span>Timed Quiz</span>
+            <span class="nav-tag" style="background: rgba(245, 158, 11, 0.2); color: #fde047;">5 Qs</span>
+          </a>
+
+          <a class="sidebar-nav-item" data-route="viva" onclick="appRouter.navigateTo('viva')">
+            <span class="nav-icon">📄</span>
+            <span>Viva Report</span>
+          </a>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer (XP & Preferences) -->
+      <div class="sidebar-footer">
+        <div class="stat-xp-box">
+          <span style="color: var(--text-muted); font-size: 11.5px;">Student Level</span>
+          <span id="user-xp-display" style="font-weight: 800; color: var(--neon-cyan);">0 XP</span>
+        </div>
+        <div style="display: flex; gap: 8px;">
+          <button class="btn-cyber-secondary" style="flex: 1; font-size: 11px; padding: 6px;" id="btn-reduce-motion" onclick="toggleReduceMotion()">
+            ⚡ Motion: ON
+          </button>
+          <a href="portfolio/index.html" class="btn-cyber-secondary" style="font-size: 11px; padding: 6px; text-decoration: none; text-align: center;">
+            ✨ Showcase
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- =========================================================================
+         2. MAIN VIEWPORT (Header Bar + Active Screen View)
+         ========================================================================= -->
+    <main class="app-main">
+      
+      <!-- Top App Header Bar -->
+      <header class="app-header-bar">
+        <div class="header-left">
+          <button class="hamburger-btn" onclick="appRouter.toggleMobileMenu()" title="Open Navigation Drawer">
+            ☰
+          </button>
+          <div class="breadcrumb-info">
+            <div class="breadcrumb-title">
+              <span id="header-active-icon">🏠</span>
+              <span id="header-active-title">FixLang 3D — System Core</span>
+            </div>
+            <span class="breadcrumb-sub" id="header-active-subtitle">Interactive 3D Compiler Construction Lab</span>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <!-- Language Mode Indicator (Mini-Python) -->
+          <div class="header-lang-switcher">
+            <div class="lang-pill active" style="cursor: default;">
+              <span>🐍</span> Mini-Python
+            </div>
+          </div>
+
+          <!-- Light / Dark Theme Toggle Button -->
+          <button class="btn-cyber-secondary" id="btn-theme-toggle" onclick="toggleTheme()" title="Toggle Light / Dark Theme">
+            <span>☀️</span> Light Theme
+          </button>
+
+          <!-- Quick Action Buttons -->
+          <button class="btn-cyber-secondary" onclick="uiController.mutateCurrentCode()" title="Inject random syntax or semantic fault">
+            <span>🎲</span> Mutate
+          </button>
+          <button class="btn-cyber-primary" onclick="compileCurrentCode()">
+            <span>▶</span> Compile & Run
+          </button>
+          <button class="btn-cyber-secondary" id="btn-badges-modal" onclick="FixLangGame.showBadgesModal()">
+            🏆 Badges
+          </button>
+        </div>
+      </header>
+
+      <!-- Main Screen Container (Only the active screen is visible!) -->
+      <div class="screen-container" id="main-viewport">
+
+        <!-- ===================================================================
+             SCREEN 1: 🏠 HOME / 3D HERO SCREEN (Pristine, Clean, Uncluttered)
+             =================================================================== -->
+        <section class="app-screen active" id="screen-home">
+          <div class="home-hero-wrap">
+            <!-- Hero Typography -->
+            <div class="hero-typography">
+              <div class="hero-tag-badge">
+                <span>⚡</span> Compiler Construction & Intelligent Fault Repair
+              </div>
+              <h1 class="hero-headline">
+                The Intelligent <br>
+                <span class="gradient-title">Error-Correcting</span> <br>
+                Cyber-Compiler
+              </h1>
+              <p class="hero-slogan-text">
+                <strong>FixLang 3D</strong> bridges classic formal language theory and active software repair. 
+                Equipped with deterministic Levenshtein repair synthesis, Dragon-Book panic-mode synchronization, 
+                and interactive 3D Abstract Syntax Trees across <strong>Python, Java, and C++</strong>.
+              </p>
+
+              <div class="hero-cta-strip">
+                <button class="btn-hero-launch" onclick="appRouter.navigateTo('editor')">
+                  <span>🚀</span> Launch Compiler Lab &rarr;
+                </button>
+                <button class="btn-hero-quiz" onclick="window.quizEngine.startQuiz('all')">
+                  <span>🎮</span> Take 5-Question Quiz
+                </button>
+              </div>
+
+              <div style="display: flex; gap: 24px; color: var(--text-muted); font-size: 13px;">
+                <div><strong style="color: var(--neon-cyan); font-size: 16px;">100%</strong> Offline & Deterministic</div>
+                <div><strong style="color: var(--neon-purple); font-size: 16px;">3</strong> Languages Supported</div>
+                <div><strong style="color: var(--neon-green); font-size: 16px;">6</strong> Compiler Pipeline Phases</div>
+              </div>
+            </div>
+
+            <!-- 3D Three.js WebGL Interactive Scene -->
+            <div class="hero-canvas-box">
+              <canvas id="hero-3d-canvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Clean Feature Exploration Grid on Home Screen -->
+          <div class="home-features-overview">
+            <div class="home-section-header">
+              <span style="font-size: 11px; text-transform: uppercase; color: var(--neon-cyan); font-weight: 800; letter-spacing: 1px;">Core Architectural Phases</span>
+              <h2 style="font-size: 24px; font-weight: 800; color: #fff; margin-top: 4px;">Explore Each Phase Independently</h2>
+            </div>
+
+            <div class="home-features-grid">
+              <div class="feature-summary-card" onclick="appRouter.navigateTo('parser')" style="border-color: rgba(52, 211, 153, 0.45); box-shadow: 0 0 20px rgba(52, 211, 153, 0.2);">
+                <div>
+                  <div class="feat-icon-bubble" style="background: rgba(52, 211, 153, 0.2); color: #86efac;">🌳</div>
+                  <div class="feat-title" style="color: #86efac;">Syntax Analyzer (AST Tree)</div>
+                  <div class="feat-desc">Interactive recursive descent parse tree: Step-by-step derivation, red error nodes, pan/drag navigation, and canonical repaired AST.</div>
+                </div>
+                <div class="feat-link" style="color: #34d399;">Explore Syntax Analysis AST &rarr;</div>
+              </div>
+
+              <div class="feature-summary-card" onclick="appRouter.navigateTo('editor')">
+                <div>
+                  <div class="feat-icon-bubble">💻</div>
+                  <div class="feat-title">Algorithmic Error Repair</div>
+                  <div class="feat-desc">Synthesizes line repairs using Levenshtein distance &le; 2, bracket stacks, and follow-sets.</div>
+                </div>
+                <div class="feat-link">Open Code Editor &rarr;</div>
+              </div>
+
+              <div class="feature-summary-card" onclick="appRouter.navigateTo('lexer')">
+                <div>
+                  <div class="feat-icon-bubble">✂️</div>
+                  <div class="feat-title">Lexical Token Stream</div>
+                  <div class="feat-desc">Scans character sequences into tokens with indentation stacks (INDENT/DEDENT).</div>
+                </div>
+                <div class="feat-link">Inspect Tokens &rarr;</div>
+              </div>
+
+              <div class="feature-summary-card" onclick="appRouter.navigateTo('opp')">
+                <div>
+                  <div class="feat-icon-bubble">⚡</div>
+                  <div class="feat-title">Multi-Language OPP Expression Lab</div>
+                  <div class="feat-desc">Compare operator precedence across Python, C/C++, Java, JS, Rust, and SQL with live shift-reduce stack & ORT matrix.</div>
+                </div>
+                <div class="feat-link">Launch Multi-Lang Lab &rarr;</div>
+              </div>
+
+              <div class="feature-summary-card" onclick="appRouter.navigateTo('semantics')">
+                <div>
+                  <div class="feat-icon-bubble">📋</div>
+                  <div class="feat-title">Semantic Analysis</div>
+                  <div class="feat-desc">Enforces static scoping, builds identifier symbol tables, and performs type inference.</div>
+                </div>
+                <div class="feat-link">Check Semantics &rarr;</div>
+              </div>
+
+              <div class="feature-summary-card" onclick="appRouter.navigateTo('optimizer')">
+                <div>
+                  <div class="feat-icon-bubble">⚙️</div>
+                  <div class="feat-title">TAC & Optimizer</div>
+                  <div class="feat-desc">Generates Three-Address Code with compile-time constant folding and dead-code removal.</div>
+                </div>
+                <div class="feat-link">View Optimizer &rarr;</div>
+              </div>
+
+              <div class="feature-summary-card" onclick="appRouter.navigateTo('vm')">
+                <div>
+                  <div class="feat-icon-bubble">🏰</div>
+                  <div class="feat-title">Stack Virtual Machine</div>
+                  <div class="feat-desc">Executes zero-address stack bytecode with a live 3D isometric stack evaluation tower.</div>
+                </div>
+                <div class="feat-link">Run Virtual Machine &rarr;</div>
+              </div>
+
+              <div class="feature-summary-card" onclick="appRouter.navigateTo('quiz')">
+                <div>
+                  <div class="feat-icon-bubble">🎮</div>
+                  <div class="feat-title">Adaptive Timed Quiz</div>
+                  <div class="feat-desc">Gamified 5-question error-spotting challenge with variable difficulty timers & Study Lounge.</div>
+                </div>
+                <div class="feat-link">Start Challenge &rarr;</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 2: 💻 CODE EDITOR & AUTO-REPAIR SCREEN
+             =================================================================== -->
+        <section class="app-screen" id="screen-editor">
+          <div class="editor-arena-2col">
+            <!-- Left: Source Code Editor -->
+            <div class="editor-card-surface">
+              <div class="editor-toolbar">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="font-weight: 700; font-size: 13px; color: #fff;">📝 Source Editor</span>
+                  <span id="editor-lang-badge" style="color: var(--neon-cyan); font-family: var(--font-mono); font-size: 11px; background: rgba(0,242,254,0.1); padding: 2px 8px; border-radius: 4px; border: 1px solid rgba(0,242,254,0.2);">
+                    Python Mode
+                  </span>
+                </div>
+                <!-- Sample Code Dropdown -->
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <label for="example-dropdown" style="font-size: 12px; color: var(--text-muted);">Sample:</label>
+                  <select id="example-dropdown" class="btn-cyber-secondary" style="font-size: 12px;" onchange="loadSelectedExample(this.value)">
+                    <!-- Populated dynamically based on language -->
+                  </select>
+                </div>
+              </div>
+
+              <div class="editor-body-split">
+                <div class="line-numbers" id="editor-line-numbers">
+                  <div class="line-number-item">1</div>
+                </div>
+                <textarea id="code-editor" class="code-textarea" spellcheck="false" placeholder="Write or paste source code here..."></textarea>
+              </div>
+            </div>
+
+            <!-- Right: Fixing & Output Hub Pane -->
+            <div class="editor-hub-pane" id="editor-hub-pane">
+              <!-- Rendered by uiController.renderMainScreen -->
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 2B: ⚡ OPERATOR PRECEDENCE PARSER (OPP) & SHIFT-REDUCE LAB
+             (Featured Core Parser - Bottom-Up Architecture)
+             =================================================================== -->
+        <section class="app-screen" id="screen-opp">
+          <div id="screen-opp-content">
+            <!-- Rendered dynamically by window.oppUIController.init() -->
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 3: ✂️ LEXER & TOKENS SCREEN
+             =================================================================== -->
+        <section class="app-screen" id="screen-lexer">
+          <!-- Token Stream Tape -->
+          <div class="card-glass-surface" style="padding: 16px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+              <span style="font-size: 12.5px; font-weight: 800; text-transform: uppercase; color: var(--neon-cyan);">
+                ✂️ Linear Token Stream Tape:
+              </span>
+              <span style="font-size: 11px; color: var(--text-muted);">Output of Phase 1 Lexical Scanner</span>
+            </div>
+            <div class="tokens-scroll-tape" id="lexer-screen-tape">
+              <!-- Rendered dynamically -->
+            </div>
+          </div>
+
+          <!-- Stats Pods -->
+          <div class="stats-grid-row">
+            <div class="stat-pod-3d">
+              <span class="pod-label">Total Tokens</span>
+              <span class="pod-val cyan" id="lexer-total-tokens">0</span>
+            </div>
+            <div class="stat-pod-3d">
+              <span class="pod-label">Keywords</span>
+              <span class="pod-val gold" id="lexer-keyword-tokens">0</span>
+            </div>
+            <div class="stat-pod-3d">
+              <span class="pod-label">Identifiers (Names)</span>
+              <span class="pod-val green" id="lexer-name-tokens">0</span>
+            </div>
+            <div class="stat-pod-3d">
+              <span class="pod-label">Scanner Algorithm</span>
+              <span class="pod-val" style="font-size: 15px; color: #c084fc;">Regex + Stack</span>
+            </div>
+          </div>
+
+          <!-- Detailed Token Table -->
+          <div class="card-glass-surface" style="padding: 0; overflow: hidden;">
+            <div style="padding: 16px 20px; border-bottom: 1px solid var(--border-glass); display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-weight: 800; font-size: 14px; color: #fff;">Token Classification Table</span>
+              <span style="font-size: 12px; color: var(--text-muted);">Includes Indentation Stack tracking (INDENT/DEDENT)</span>
+            </div>
+            <div style="max-height: 440px; overflow-y: auto;">
+              <table class="cyber-table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Token Type</th>
+                    <th>Lexeme / Value</th>
+                    <th>Source Coordinates</th>
+                    <th>Validation Status</th>
+                  </tr>
+                </thead>
+                <tbody id="lexer-tokens-table-body">
+                  <!-- Rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 4: 🌳 3D PARSE TREE (BEFORE FIX / ERRONEOUS AST)
+             =================================================================== -->
+        <section class="app-screen" id="screen-parser">
+          <div id="parser-screen-content">
+            <!-- Rendered by uiController.renderBeforeTreeScreen -->
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 4B: 🌿 3D PARSE TREE (AFTER FIX / REPAIRED CANONICAL AST)
+             =================================================================== -->
+        <section class="app-screen" id="screen-tree-after">
+          <div id="tree-after-screen-content">
+            <!-- Rendered by uiController.renderAfterTreeScreen -->
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 6: 📋 SEMANTIC ANALYSIS & SYMBOL TABLE SCREEN
+             =================================================================== -->
+        <section class="app-screen" id="screen-semantics">
+          <div id="semantics-screen-content">
+            <!-- Rendered by uiController.renderSemanticTab -->
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 7: ⚙️ TAC & OPTIMIZER SCREEN
+             =================================================================== -->
+        <section class="app-screen" id="screen-optimizer">
+          <div id="optimizer-screen-content">
+            <!-- Rendered by uiController.renderTACTab -->
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 8: 🏰 STACK VIRTUAL MACHINE SCREEN
+             =================================================================== -->
+        <section class="app-screen" id="screen-vm">
+          <div id="vm-screen-content">
+            <!-- Rendered by uiController.renderVMTab -->
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 9: 🎮 GAMIFIED ADAPTIVE TIMED QUIZ SCREEN
+             =================================================================== -->
+        <section class="app-screen" id="screen-quiz">
+          <div style="text-align: center; margin-bottom: 20px;">
+            <div style="display: flex; justify-content: center; gap: 8px; margin-bottom: 12px;">
+              <button class="btn-cyber-secondary" onclick="window.quizEngine.startQuiz('all')">🔀 Mix All</button>
+              <button class="btn-cyber-secondary" onclick="window.quizEngine.startQuiz('python')">🐍 Mini-Python</button>
+              <button class="btn-cyber-secondary" onclick="window.quizEngine.startQuiz('opp')">⚡ OPP & Parsing</button>
+            </div>
+          </div>
+          <div id="quiz-screen-content">
+            <!-- Rendered by quiz.js -->
+          </div>
+        </section>
+
+        <!-- ===================================================================
+             SCREEN 10: 📄 PRINTABLE VIVA DEFENSE REPORT SCREEN
+             =================================================================== -->
+        <section class="app-screen" id="screen-viva">
+          <div id="viva-screen-content">
+            <!-- Rendered by appRouter.renderVivaScreen -->
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Badges Showcase Modal -->
+  <div class="modal-overlay" id="badges-modal">
+    <div class="modal-card-3d">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 style="font-size: 18px; font-weight: 800;" class="modal-title">🏆 FixLang Quest Achievements</h3>
+        <button onclick="FixLangGame.closeModals()" style="background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer;">&times;</button>
+      </div>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 18px;">
+        Earn XP and unlock badges by fixing syntax errors, inspecting parse trees, and acing the timed quizzes.
+      </p>
+      <div id="badges-grid-container" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px;">
+        <!-- Rendered by game.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Academic Definition Modal -->
+  <div class="modal-overlay" id="learn-more-modal">
+    <div class="modal-card-3d">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <h3 id="learn-more-title" style="font-size: 18px; font-weight: 800;" class="modal-title">Compiler Theory Definition</h3>
+        <button onclick="FixLangGame.closeModals()" style="background: none; border: none; color: #94a3b8; font-size: 24px; cursor: pointer;">&times;</button>
+      </div>
+      <div id="learn-more-content" style="font-size: 13.5px; line-height: 1.6; color: var(--text-main);">
+        <!-- Rendered by game.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- CFG Drawer fallback -->
+  <aside class="cfg-drawer" id="cfg-drawer">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 8px;">
+      <h3 style="font-size: 15px; color: var(--neon-cyan); font-weight: 800;">📜 CFG Rule Inspector (BNF)</h3>
+      <button onclick="window.vivaReportSystem.closeCFGInspector()" style="background: none; border: none; color: #94a3b8; font-size: 20px; cursor: pointer;">&times;</button>
+    </div>
+    <div id="cfg-drawer-content"></div>
+  </aside>
+
+  <!-- =========================================================================
+       FIXLANG JAVASCRIPT MODULES
+       ========================================================================= -->
+  <script src="js/lexer.js"></script>
+  <script src="js/suggestions.js"></script>
+  <script src="js/parser.js"></script>
+  <script src="js/opp-parser.js"></script>
+  <script src="js/ui-opp.js"></script>
+  <script src="js/semantic.js"></script>
+  <script src="js/intermediate.js"></script>
+  <script src="js/optimizer.js"></script>
+  <script src="js/codegen.js"></script>
+  <script src="js/vm.js"></script>
+  <script src="js/ui-tree.js"></script>
+  <script src="js/viva-report.js"></script>
+  <script src="js/quiz.js"></script>
+  <script src="js/ui-phases.js"></script>
+  <script src="js/game.js"></script>
+  <script src="js/app-router.js"></script>
+
+  <!-- =========================================================================
+       APPLICATION ORCHESTRATOR
+       ========================================================================= -->
+  <script>
+    const SAMPLES = {
+      '01_correct': `# Example 1: Fully Correct Mini Python Program\ndef greet(name):\n    print("Welcome")\n    return name\n\ntotal = 0\nfor i in range(5):\n    total = total + i\n    print(total)\n\nprint("Finished")\n`,
+      '02_assign_condition': `# Example 2: Assignment in Condition Error\nx = 5\nif x = 5:\n    print("x is five")\n`,
+      '03_missing_colon': `# Example 3: Missing Colon Error\nx = 0\nwhile x < 3\n    x = x + 1\n    print(x)\n`,
+      '04_c_loop_in_python': `# Example 4: C-Style Loop Syntax Error\nfor(i =0; i<=10; i++):\nprint(i)\n`,
+      '05_unclosed_bracket': `# Example 5: Unclosed Bracket Error\nprint((1 + 2)\n`,
+      '09_input_add': `# Example 6: User Input & Calculation\na = int(input("Enter first number: "))\nb = int(input("Enter second number: "))\ntotal = a + b\nprint("Total sum:")\nprint(total)\n`,
+      '10_input_semantic_error': `# Example 7: Input String + Number Mismatch\nnum = input("Enter a number: ")\nresult = num + 10\nprint(result)\n`,
+      '11_input_syntax_error': `# Example 8: Missing Parenthesis in int(input())\nx = int(input()\nprint(x)\n`
+    };
+
+    const editor = document.getElementById('code-editor');
+    const lineNumbers = document.getElementById('editor-line-numbers');
+
+    function updateLineNumbers() {
+      if (!editor || !lineNumbers) return;
+      const lines = editor.value.split('\n');
+      // Only highlight error lines AFTER user explicitly clicks "Compile & Run"
+      const errorLineNumbers = (window.uiController && window.uiController.hasCompiled && uiController.compilerData.syntaxErrors)
+        ? uiController.compilerData.syntaxErrors.map(e => e.line)
+        : [];
+
+      let html = '';
+      for (let i = 1; i <= lines.length; i++) {
+        const isError = errorLineNumbers.includes(i);
+        html += `<div class="line-number-item ${isError ? 'error-line' : ''}" onclick="FixLangGame.onEditorLineClick(${i})">${i}</div>`;
+      }
+      lineNumbers.innerHTML = html;
+    }
+
+    if (editor) {
+      editor.addEventListener('scroll', () => {
+        if (lineNumbers) lineNumbers.scrollTop = editor.scrollTop;
+      });
+      editor.addEventListener('input', () => {
+        updateLineNumbers();
+      });
+    }
+
+    function loadSelectedExample(key) {
+      const lang = window.currentFixLangMode || 'python';
+      let code = null;
+      if (MULTI_LANG_SAMPLES && MULTI_LANG_SAMPLES[lang] && MULTI_LANG_SAMPLES[lang][key]) {
+        code = MULTI_LANG_SAMPLES[lang][key];
+      } else if (SAMPLES[key]) {
+        code = SAMPLES[key];
+      }
+
+      if (code && editor) {
+        editor.value = code;
+        if (window.uiController) {
+          uiController.savedOldTree = null;
+          uiController.hasCompiled = false; // Reset so errors do NOT show prematurely!
+        }
+        updateLineNumbers();
+        const hubPane = document.getElementById('editor-hub-pane');
+        if (hubPane && window.uiController) {
+          uiController.renderMainScreen(hubPane);
+        }
+      }
+    }
+
+    // Full compilation orchestrator across all compiler phases
+    function compileCurrentCode() {
+      if (!editor) return;
+      if (window.uiController) {
+        uiController.hasCompiled = true; // User explicitly clicked Compile & Run!
+      }
+      const code = editor.value;
+      const rawLines = code.split(/\r?\n/);
+
+      // Phase 1: Lexical Analysis
+      const lexResult = tokenizeSource(code);
+      const tokens = lexResult.tokens;
+
+      // Extract explicit lexical errors (unrecognized characters, illegal tokens like 2name)
+      const lexicalErrors = tokens.filter(t => t.isError).map(t => {
+        const lineText = rawLines[t.line - 1] || '';
+        let fixLine = lineText;
+        if (t.suggestedFix) {
+          fixLine = lineText.replace(new RegExp('\\b' + t.value + '\\b'), t.suggestedFix);
+          if (fixLine === lineText) {
+            fixLine = lineText.replace(t.value, t.suggestedFix);
+          }
+        } else {
+          fixLine = lineText.replace(t.value, '');
+        }
+
+        return {
+          line: t.line,
+          column: t.column,
+          rule: 'lexer',
+          title: t.title || ('LexicalError: ' + (t.errorReason || 'Unrecognized Character')),
+          message: t.message || t.errorReason || `LexicalError: Unrecognized character '${t.value}'`,
+          whyError: t.whyError || `In Python grammar, '${t.value}' is invalid. Variable identifiers must begin with a letter (a-z, A-Z) or an underscore (_), never a digit (0-9).`,
+          compilerConcept: 'Lexical Identifier Grammar: production `identifier -> (letter | "_") (letter | digit | "_")*`. Digits are prohibited in initial terminal position.',
+          suggestedLine: fixLine,
+          manualFix: t.suggestedFix ? `Rename variable '${t.value}' to '${t.suggestedFix}'` : `Remove or replace character '${t.value}'`,
+          originalLine: lineText,
+          confidence: 'HIGH'
+        };
+      });
+
+      // Phase 2: Syntax Analysis & Parse Tree
+      const parseResult = parseTokens(tokens, rawLines);
+      const tree = parseResult.tree;
+      
+      // Filter out cascading syntax errors on lines that already have a lexical error
+      const lexErrorLines = new Set(lexicalErrors.map(e => e.line));
+      const filteredSyntaxErrors = (parseResult.errors || []).filter(e => !lexErrorLines.has(e.line));
+      const syntaxErrors = [...lexicalErrors, ...filteredSyntaxErrors];
+      const steps = parseResult.steps;
+
+      // Phase 3: Semantic Analysis (Division-by-Zero, Undeclared Identifiers, Scope, Arity)
+      const semanticResult = analyzeSemantics(tree, rawLines);
+      const symbols = semanticResult.symbolTable;
+      const semanticErrors = semanticResult.errors || [];
+
+      // Phase 4: Intermediate Code Generation (TAC)
+      const tac = generateTAC(tree);
+
+      // Phase 5: Optimization (Constant Folding & Dead Code)
+      const optimizedTAC = optimizeTAC(tac);
+
+      // Phase 6: Code Generation & Stack VM Run
+      // VM only executes if both Syntax AND Semantic analyses pass without errors!
+      const bytecode = generateBytecode(optimizedTAC.after);
+      let vmResult = null;
+      if (syntaxErrors.length === 0 && semanticErrors.length === 0) {
+        vmResult = runVM(bytecode, { interactive: true });
+      }
+
+      // Store in UI Controller
+      uiController.compilerData = {
+        tokens,
+        tree,
+        steps,
+        symbols,
+        semanticErrors,
+        tac,
+        optimizedTAC,
+        bytecode,
+        vmResult,
+        syntaxErrors,
+        rawLines
+      };
+
+      // Record in persistent Viva Diagnostic Log (preserved even after fixes)
+      if (typeof uiController.recordDiagnosticHistory === 'function') {
+        uiController.recordDiagnosticHistory(syntaxErrors, semanticErrors);
+      }
+
+      // Refresh line numbers highlight
+      updateLineNumbers();
+
+      // Refresh active screen content via Router
+      if (window.appRouter) {
+        window.appRouter.onScreenActivated(window.appRouter.currentRoute);
+      }
+
+      // If waiting for terminal console input, automatically autofocus the console input field
+      if (vmResult && vmResult.status === 'WAITING_INPUT') {
+        setTimeout(() => {
+          const stdin = document.getElementById('terminal-stdin-input');
+          if (stdin) stdin.focus();
+        }, 80);
+      }
+
+      // Update language badge
+      const langBadge = document.getElementById('editor-lang-badge');
+      if (langBadge) {
+        langBadge.textContent = 'Mini-Python';
+      }
+
+      // Notify game engine
+      if (window.FixLangGame) {
+        FixLangGame.onCompileComplete(uiController.compilerData);
+      }
+    }
+
+    function toggleTheme() {
+      const isLight = document.body.classList.toggle('light-theme');
+      localStorage.setItem('fixlang_theme', isLight ? 'light' : 'dark');
+      const btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.innerHTML = isLight ? '<span>🌙</span> Dark Theme' : '<span>☀️</span> Light Theme';
+      }
+    }
+
+    function toggleReduceMotion() {
+      const isReduced = document.body.classList.toggle('reduce-motion');
+      const btn = document.getElementById('btn-reduce-motion');
+      if (btn) {
+        btn.textContent = isReduced ? '⚡ Motion: OFF' : '⚡ Motion: ON';
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      // 0. Restore saved theme preference
+      const savedTheme = localStorage.getItem('fixlang_theme');
+      if (savedTheme === 'light') {
+        document.body.classList.add('light-theme');
+        const btn = document.getElementById('btn-theme-toggle');
+        if (btn) btn.innerHTML = '<span>🌙</span> Dark Theme';
+      }
+
+      // 1. Initialize SPA Router
+      if (window.appRouter) {
+        window.appRouter.init();
+      }
+
+      // 2. Populate Sample Code dropdown
+      if (window.uiController) {
+        uiController.populateSampleDropdown('python');
+      }
+
+      // 3. Load initial clean working example (No premature error!)
+      loadSelectedExample('01_correct');
+
+      // 4. Update Game UI Stats
+      if (window.FixLangGame) {
+        FixLangGame.updateStatsUI();
+      }
+    });
+  </script>
+</body>
+</html>
